@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe — Clean Minimalist Game</title>
+    <meta name="description" content="A functional, clean, and minimalist Tic Tac Toe game with PVP and AI modes.">
+    <!-- Google Fonts: Sora (headings) and Outfit (body text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <!-- Theme Toggle Bar (Top Right) -->
+    <div class="top-actions-bar">
+        <button id="theme-toggle-btn" class="theme-toggle" aria-label="Toggle Theme">
+            <span id="theme-toggle-text">☀️ Light</span>
+        </button>
+    </div>
+
+    <main class="app-container">
+        <!-- SCREEN 1: Welcome Screen -->
+        <section id="welcome-screen" class="screen active">
+            <div class="welcome-card">
+                <div class="welcome-content">
+                    <h1>🎮 TIC TAC TOE</h1>
+                    <div class="subtitle">
+                        <p>Challenge Friends.</p>
+                        <p>Beat AI.</p>
+                        <p>Claim Victory.</p>
+                    </div>
+                </div>
+                <div class="welcome-actions">
+                    <button type="button" id="btn-welcome-start" class="btn btn-primary btn-large">🚀 Start Game</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: Setup Screen -->
+        <section id="setup-screen" class="screen">
+            <div class="setup-card">
+                <header class="setup-header">
+                    <h2>Match Configurations</h2>
+                    <p class="setup-desc">Customize opponent type and marker symbol.</p>
+                </header>
+
+                <div class="setup-body">
+                    <!-- Choose Opponent -->
+                    <div class="form-group">
+                        <label>Opponent</label>
+                        <div class="card-options-grid cols-2">
+                            <button type="button" id="opponent-btn-pvp" class="setup-select-card" data-opponent="pvp">
+                                <span class="card-label">👤 Friend</span>
+                            </button>
+                            <button type="button" id="opponent-btn-pve" class="setup-select-card" data-opponent="pve">
+                                <span class="card-label">🤖 AI Bot</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Choose Symbol -->
+                    <div class="form-group">
+                        <label>Choose Symbol</label>
+                        <div class="card-options-grid cols-2">
+                            <button type="button" id="symbol-btn-x" class="symbol-select-card active" data-symbol="X">
+                                <span class="symbol-inner">❌ X</span>
+                            </button>
+                            <button type="button" id="symbol-btn-o" class="symbol-select-card" data-symbol="O">
+                                <span class="symbol-inner">⭕ O</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="setup-footer">
+                    <button type="button" id="btn-start-match" class="btn btn-primary btn-large">🚀 Start Match</button>
+                </footer>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: Gameplay Screen -->
+        <section id="game-screen" class="screen">
+            <div class="gameplay-container">
+                <!-- Top Scoreboard Area -->
+                <header class="gameplay-header">
+                    <div class="play-scoreboard">
+                        <!-- Player 1 -->
+                        <div class="score-card-side text-left" id="play-card-p1">
+                            <span class="avatar-label" id="play-avatar-p1">👤 Player 1</span>
+                            <span class="symbol-label" id="play-symbol-p1">❌</span>
+                            <span class="score-display-num" id="play-score-p1">0</span>
+                        </div>
+                        
+                        <!-- Draws Column -->
+                        <div class="score-draws-center" id="play-card-draws">
+                            <span class="draws-label">🤝 Draws</span>
+                            <span class="score-display-num" id="play-score-draws">0</span>
+                        </div>
+                        
+                        <!-- Player 2 / AI -->
+                        <div class="score-card-side text-right" id="play-card-p2">
+                            <span class="score-display-num" id="play-score-p2">0</span>
+                            <span class="symbol-label" id="play-symbol-p2">⭕</span>
+                            <span class="avatar-label" id="play-avatar-p2">🤖 AI Bot</span>
+                        </div>
+                    </div>
+
+                    <!-- Turn & Last Winner status panel -->
+                    <div class="status-panel">
+                        <div class="status-row highlight">
+                            <span class="status-value" id="current-turn-display">✨ Current Turn: ❌</span>
+                        </div>
+                        <div class="status-row">
+                            <span class="status-value" id="last-winner-display">🏆 Last Winner: —</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Center Section: Game Board (floating 3x3 with static layout) -->
+                <div class="board-wrapper">
+                    <div id="game-board" class="game-board-container grid-3x3" role="grid" aria-label="Tic Tac Toe Grid 3x3">
+                        <!-- generated dynamically in app.js -->
+                    </div>
+                </div>
+
+                <!-- Bottom Section: Game Controls -->
+                <footer class="gameplay-footer">
+                    <button type="button" id="btn-new-game" class="btn btn-primary">🔄 New Game</button>
+                    <button type="button" id="btn-reset-score" class="btn btn-secondary">🗑 Reset Score</button>
+                    <button type="button" id="btn-back-menu" class="btn btn-secondary">🏠 Back To Menu</button>
+                </footer>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: Player Setup Modal (PVP Mode) -->
+        <div id="pvp-setup-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="modal-pvp-title">
+            <div class="modal-card">
+                <h2 id="modal-pvp-title">👥 Player Setup</h2>
+                <div class="modal-body">
+                    <div class="form-group margin-bottom-sm">
+                        <label for="pvp-p1-name">Player 1 Name</label>
+                        <input type="text" id="pvp-p1-name" class="form-input" placeholder="Enter Player 1 Name" value="Player 1" maxlength="12">
+                    </div>
+                    <div class="form-group">
+                        <label for="pvp-p2-name">Player 2 Name</label>
+                        <input type="text" id="pvp-p2-name" class="form-input" placeholder="Enter Player 2 Name" value="Player 2" maxlength="12">
+                    </div>
+                </div>
+                <div class="modal-actions gap-sm">
+                    <button type="button" id="modal-pvp-continue" class="btn btn-primary">Continue</button>
+                    <button type="button" id="modal-pvp-cancel" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 5: Player Setup Modal (PVE Mode) -->
+        <div id="pve-setup-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="modal-pve-title">
+            <div class="modal-card">
+                <h2 id="modal-pve-title">🤖 AI Setup</h2>
+                <div class="modal-body">
+                    <div class="form-group margin-bottom-sm">
+                        <label for="pve-p1-name">Player Name</label>
+                        <input type="text" id="pve-p1-name" class="form-input" placeholder="Enter Player Name" value="Player" maxlength="12">
+                    </div>
+                    <div class="form-group">
+                        <label for="pve-difficulty">Difficulty</label>
+                        <select id="pve-difficulty" class="form-select">
+                            <option value="easy" selected>🟢 Easy</option>
+                            <option value="medium">🟡 Medium</option>
+                            <option value="hard">🔴 Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions gap-sm">
+                    <button type="button" id="modal-pve-continue" class="btn btn-primary">Continue</button>
+                    <button type="button" id="modal-pve-cancel" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 6: Winner / Draw Modal Popup -->
+        <div id="result-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="modal-result-title">
+            <div class="modal-card">
+                <div class="celebration-emoji" id="modal-emoji">🏆</div>
+                <h2 id="modal-result-title">🏆 Victory!</h2>
+                <p class="modal-subtitle" id="modal-subtitle">Player 1 Wins!</p>
+                <div class="modal-point-tag" id="modal-point-tag">+1 Point Added</div>
+                <div class="modal-actions">
+                    <button type="button" id="modal-btn-again" class="btn btn-primary">▶ Play Again</button>
+                    <button type="button" id="modal-btn-menu" class="btn btn-secondary">🏠 Back To Menu</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- JS Code -->
+    <script src="app.js"></script>
+</body>
+</html>
